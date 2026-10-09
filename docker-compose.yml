@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: peerprep
+      POSTGRES_USER: peerprep
+      POSTGRES_PASSWORD: peerprep
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peerprep"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./api
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/peerprep
+      DB_USER: peerprep
+      DB_PASS: peerprep
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-0123456789abcdef0123456789abcdef}
+      # Must be non-empty even without a real key: Spring AI refuses to start on an empty
+      # api-key. With the placeholder, synthesis calls fail at runtime and park as
+      # SYNTHESIS_FAILED (the designed degradation) instead of blocking boot.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-ai-disabled-placeholder}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  web:
+    build: ./web
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

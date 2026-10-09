@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Design tokens → Tailwind v4 utilities (bg-surface, border-line, text-muted, bg-brand-500, …). */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #07080c;
+  --color-surface: #0e1017;
+  --color-surface-2: #141722;
+  --color-surface-3: #1b1f2c;
+  --color-line: #232838;
+  --color-line-strong: #343b52;
+  --color-fg: #e7e9f0;
+  --color-muted: #8a91a8;
+  --color-subtle: #5b6179;
+
+  --color-brand-100: #ece8ff;
+  --color-brand-200: #d4ccff;
+  --color-brand-300: #b3a4ff;
+  --color-brand-400: #9179ff;
+  --color-brand-500: #7c5cff;
+  --color-brand-600: #6a45f5;
+  --color-brand-700: #5632d6;
+  --color-brand-900: #2a1a70;
+
+  --animate-radar: radar 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+
+  @keyframes radar {
+    0% { transform: scale(0.35); opacity: 0.9; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-canvas font-sans text-fg antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 10% -10%, rgba(124, 92, 255, 0.12), transparent 60%),
+      radial-gradient(50rem 30rem at 110% 10%, rgba(56, 189, 248, 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgba(124, 92, 255, 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .field {
+    @apply h-10 w-full rounded-xl border border-line bg-surface-2 px-3 text-sm text-fg placeholder:text-subtle transition-colors outline-none hover:border-line-strong focus:border-brand-400 focus:ring-2 focus:ring-brand-500/25;
+  }
+  textarea.field {
+    @apply h-auto py-2.5 leading-relaxed;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium text-muted;
+  }
+  .prose-prompt {
+    @apply text-[15px] leading-7 whitespace-pre-wrap text-fg/90;
+  }
+  .prose-prompt code {
+    @apply rounded bg-surface-3 px-1 py-0.5 font-mono text-[13px] text-brand-200;
+  }
+}
+
+/* Thin, unobtrusive scrollbars for the pad and panels. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* Ligatures turn `++`, `->`, `!=` into single glyphs — confusing when reading a peer's code. */
+.font-mono {
+  font-variant-ligatures: none;
+}

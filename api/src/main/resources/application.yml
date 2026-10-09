@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: peerprep
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/peerprep}
+    username: ${DB_USER:peerprep}
+    password: ${DB_PASS:peerprep}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:missing-set-OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.3
+    retry:
+      max-attempts: 1 # our job owns retries (3x then SYNTHESIS_FAILED); no 4xx retries
+      on-client-errors: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+peerprep:
+  matching:
+    accept-window: 60s
+    adjacent-search-after: 30s # then accept difficulty +-1
+    broad-search-after: 2m # then any difficulty, and language stops mattering
+    stale-after: 45s # WAITING entry with no presence heartbeat for this long -> EXPIRED
+    max-wait: 30m
+    sweep-interval: 5s
+  session:
+    round-duration: 30m # per interviewer/candidate round; informational countdown only
+  jwt:
+    # Dev-only fallback; real deployments must set JWT_SECRET (>= 32 bytes for HS256).
+    secret: ${JWT_SECRET:dev-only-secret-0123456789abcdef0123456789abcdef}
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+  auth:
+    cookie-secure: ${COOKIE_SECURE:false}

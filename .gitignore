@@ -1,0 +1,14 @@
+# Env / secrets
+.env
+**/application-local.yml
+
+# Build output
+target/
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/

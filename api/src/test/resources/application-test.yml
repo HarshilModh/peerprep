@@ -1,0 +1,27 @@
+spring:
+  ai:
+    openai:
+      api-key: test-dummy-key
+      # Nothing in tests may reach the real API; connection-refused fails the job fast and
+      # exercises the retry/SYNTHESIS_FAILED path instead.
+      base-url: http://localhost:1
+
+peerprep:
+  matching:
+    accept-window: 60s
+    # Far out of reach of ordinary test traffic; sweep tests seed old timestamps and call
+    # MatchingService directly. The scheduled sweep effectively never runs (the scheduler +
+    # ShedLock wiring is already exercised by SessionExpiryIT), so it can't race a test.
+    adjacent-search-after: 1h
+    broad-search-after: 2h
+    stale-after: 1h
+    max-wait: 6h
+    sweep-interval: 1h
+  session:
+    round-duration: 30m
+  jwt:
+    secret: test-secret-0123456789abcdef0123456789abcdef
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+  auth:
+    cookie-secure: false
